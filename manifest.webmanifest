@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Dial-In - Kaffee-Notizbuch",
+  "short_name": "Dial-In",
+  "description": "Rezepte und Verkostungsnotizen f\u00fcr Kaffee.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F2EC",
+  "theme_color": "#D5FF35",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

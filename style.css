@@ -113,6 +113,17 @@ h2 { color: var(--ink); margin: 28px 0 12px; text-transform: uppercase; }
 }
 .karte p { margin: 6px 0; font: 400 0.88rem "IBM Plex Mono", monospace; }
 .karte-bewertung { color: var(--signal); display: flex; gap: 2px; }
+.karte-bester-shot {
+  display: inline-block;
+  margin: 8px 0 0 8px;
+  padding: 3px 7px;
+  background: var(--acid);
+  border: 1px solid var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.karte-datum,
+.karte-roestdatum { color: #55574F; font-size: 0.78rem !important; }
 .karte-eindruecke { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .karte-eindruecke span {
   padding: 4px 8px;

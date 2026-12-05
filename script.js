@@ -138,6 +138,7 @@ bohnenForm.addEventListener("submit", (event) => {
     id: Date.now(),
     name: daten.get("name"),
     roester: daten.get("roester"),
+    roestdatum: daten.get("roestdatum"),
   });
 
   speichern("bohnen", bohnen);
@@ -162,10 +163,19 @@ rezeptForm.addEventListener("submit", (event) => {
     wasserart: daten.get("wasserart"),
     bewertung: Number(daten.get("bewertung")),
     eindruecke: daten.getAll("eindruecke"),
+    besterShot: daten.has("besterShot"),
   };
 
+  if (rezeptDaten.besterShot) {
+    rezepte = rezepte.map((rezept) => {
+      const gleicheBohneUndArt = rezept.bohnenId === rezeptDaten.bohnenId &&
+        (rezept.art || "kaffee") === rezeptDaten.art;
+      return gleicheBohneUndArt ? { ...rezept, besterShot: false } : rezept;
+    });
+  }
+
   if (bearbeitetesRezeptId === null) {
-    rezepte.push({ id: Date.now(), ...rezeptDaten });
+    rezepte.push({ id: Date.now(), erstelltAm: new Date().toISOString(), ...rezeptDaten });
   } else {
     const index = rezepte.findIndex((rezept) => rezept.id === bearbeitetesRezeptId);
     if (index !== -1) rezepte[index] = { ...rezepte[index], ...rezeptDaten };
@@ -194,6 +204,7 @@ function oeffneRezeptFormular(rezept = null) {
     for (const radio of rezeptForm.querySelectorAll('input[name="wasserart"], input[name="bewertung"]')) {
       radio.checked = radio.value === String(rezept[radio.name]);
     }
+    rezeptForm.elements.namedItem("besterShot").checked = rezept.besterShot === true;
 
     const eindruecke = new Set(rezept.eindruecke || []);
     for (const checkbox of rezeptForm.querySelectorAll('input[name="eindruecke"]')) {
@@ -269,6 +280,19 @@ function zeigeRezepte() {
     const art = rezept.art || "kaffee";
     titel.textContent = `${bohne ? bohne.name : "Unbekannte Bohne"} · ${art === "espresso" ? "Espresso" : "Kaffee"} · ${rezept.zubereitung}`;
 
+    karte.append(titel);
+    if (rezept.besterShot) {
+      const besterShot = document.createElement("span");
+      besterShot.className = "karte-bester-shot";
+      besterShot.textContent = "Bester Shot";
+      karte.append(besterShot);
+    }
+
+    const zeitpunkt = rezept.erstelltAm ? new Date(rezept.erstelltAm) : new Date(Number(rezept.id));
+    const verlauf = document.createElement("p");
+    verlauf.className = "karte-datum";
+    verlauf.textContent = `Versuch · ${formatiereDatum(zeitpunkt)}`;
+
     const details = document.createElement("p");
     details.textContent =
       `${rezept.kaffee} g Kaffee, ${rezept.wasser} g Wasser, ` +
@@ -278,7 +302,13 @@ function zeigeRezepte() {
     sterne.className = "karte-bewertung";
     sterne.innerHTML = '<svg width="22" height="22" fill="currentColor"><use href="#aeropress"/></svg>'.repeat(rezept.bewertung);
 
-    karte.append(titel, details, sterne);
+    karte.append(verlauf, details, sterne);
+    if (bohne && bohne.roestdatum) {
+      const roestdatum = document.createElement("p");
+      roestdatum.className = "karte-roestdatum";
+      roestdatum.textContent = `Röstdatum · ${formatiereDatum(new Date(`${bohne.roestdatum}T12:00:00`), true)}`;
+      karte.append(roestdatum);
+    }
     if (rezept.eindruecke && rezept.eindruecke.length > 0) {
       const eindruecke = document.createElement("div");
       eindruecke.className = "karte-eindruecke";
@@ -317,5 +347,19 @@ function zeigeRezepte() {
   }
 }
 
+function formatiereDatum(datum, nurDatum = false) {
+  if (Number.isNaN(datum.getTime())) return "Datum unbekannt";
+  const optionen = nurDatum
+    ? { dateStyle: "medium" }
+    : { dateStyle: "medium", timeStyle: "short" };
+  return new Intl.DateTimeFormat("de-DE", optionen).format(datum);
+}
+
 // --- Beim Start ---
 zeigeBohnen();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch((fehler) => {
+    console.error("Der Offline-Modus konnte nicht aktiviert werden:", fehler);
+  });
+}

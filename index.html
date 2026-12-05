@@ -4,7 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#D5FF35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dial-In">
     <title>Dial-In</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +46,7 @@
         <form id="bohnen-form">
             <label>Name <input type="text" name="name" required></label>
             <label>Röster <input type="text" name="roester"></label>
+            <label>Röstdatum <input type="date" name="roestdatum"></label>
             <button type="submit">Bohne hinzufügen</button>
         </form>
     </details>
@@ -92,6 +99,11 @@
                 <label><input type="radio" name="bewertung" value="5"><svg width="32" height="32" fill="currentColor">
                         <use href="#aeropress" />
                     </svg></label>
+            </fieldset>
+
+            <fieldset class="best-shot">
+                <legend>Verlauf</legend>
+                <label><input type="checkbox" name="besterShot"> Diesen Versuch als besten Shot markieren</label>
             </fieldset>
 
             <fieldset class="eindruck">
