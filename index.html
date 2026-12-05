@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dial-In</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <symbol id="aeropress" viewBox="0 0 24 24">
+            <rect x="8" y="1" width="8" height="2" rx="1" />
+            <rect x="10.5" y="3" width="3" height="5" />
+            <rect x="7" y="8" width="10" height="9" rx="1" />
+            <path d="M6 17h12l-1.5 5h-9z" />
+        </symbol>
+    </svg>
+
+    <h1>Dial-In</h1>
+
+    <details class="backup-bereich">
+        <summary>Backup &amp; Daten</summary>
+        <p class="backup-hinweis">Bohnen und Rezepte werden in diesem Browser gespeichert. Lege die Backup-Datei separat ab, um Daten zu sichern oder auf ein anderes Gerät zu übertragen.</p>
+        <div class="backup-aktionen">
+            <button id="backup-erstellen" type="button">Backup erstellen</button>
+            <button id="backup-einspielen" type="button">Backup wiederherstellen</button>
+        </div>
+        <input id="backup-datei" type="file" accept="application/json,.json" hidden>
+        <p id="backup-status" role="status" aria-live="polite"></p>
+    </details>
+
+    <details id="bohnen-bereich">
+        <summary>Neue Bohne anlegen</summary>
+        <form id="bohnen-form">
+            <label>Name <input type="text" name="name" required></label>
+            <label>Röster <input type="text" name="roester"></label>
+            <button type="submit">Bohne hinzufügen</button>
+        </form>
+    </details>
+
+    <section id="rezept-bereich" hidden>
+        <h2>Neues Rezept</h2>
+        <form id="rezept-form">
+            <label>Bohne
+                <select name="bohne" id="bohnen-auswahl" required></select>
+            </label>
+            <label>Art des Kaffees
+                <select name="art" required>
+                    <option value="kaffee">Kaffee</option>
+                    <option value="espresso">Espresso</option>
+                </select>
+            </label>
+            <label>Zubereitung
+                <select name="zubereitung">
+                    <option>AeroPress</option>
+                    <option>French Press</option>
+                    <option>Bialetti</option>
+                </select>
+            </label>
+
+            <label>Kaffee (g) <input type="number" name="kaffee" step="0.1" required></label>
+            <label>Wasser (g) <input type="number" name="wassermenge" required></label>
+            <label>Mahlgrad (Klicks) <input type="number" name="mahlgrad" required></label>
+            <label>Brühzeit (Sekunden) <input type="number" name="zeit"></label>
+
+            <fieldset>
+                <legend>Wasserart</legend>
+                <label><input type="radio" name="wasserart" value="Leitungswasser" checked> Leitungswasser</label>
+                <label><input type="radio" name="wasserart" value="Volvic"> Volvic</label>
+            </fieldset>
+
+            <fieldset class="rating">
+                <legend>Bewertung</legend>
+                <label><input type="radio" name="bewertung" value="1"><svg width="32" height="32" fill="currentColor">
+                        <use href="#aeropress" />
+                    </svg></label>
+                <label><input type="radio" name="bewertung" value="2"><svg width="32" height="32" fill="currentColor">
+                        <use href="#aeropress" />
+                    </svg></label>
+                <label><input type="radio" name="bewertung" value="3"><svg width="32" height="32" fill="currentColor">
+                        <use href="#aeropress" />
+                    </svg></label>
+                <label><input type="radio" name="bewertung" value="4"><svg width="32" height="32" fill="currentColor">
+                        <use href="#aeropress" />
+                    </svg></label>
+                <label><input type="radio" name="bewertung" value="5"><svg width="32" height="32" fill="currentColor">
+                        <use href="#aeropress" />
+                    </svg></label>
+            </fieldset>
+
+            <fieldset class="eindruck">
+                <legend>Geschmack &amp; Eindruck</legend>
+                <div class="eindruck-auswahl">
+                    <label><input type="checkbox" name="eindruecke" value="Bitter"> Bitter</label>
+                    <label><input type="checkbox" name="eindruecke" value="Säuerlich"> Säuerlich</label>
+                    <label><input type="checkbox" name="eindruecke" value="Zu langweilig"> Zu langweilig</label>
+                    <label><input type="checkbox" name="eindruecke" value="Zu schwach"> Zu schwach</label>
+                    <label><input type="checkbox" name="eindruecke" value="Zu stark"> Zu stark</label>
+                    <label><input type="checkbox" name="eindruecke" value="Wässrig"> Wässrig</label>
+                    <label><input type="checkbox" name="eindruecke" value="Ausgewogen"> Ausgewogen</label>
+                    <label><input type="checkbox" name="eindruecke" value="Fruchtig"> Fruchtig</label>
+                    <label><input type="checkbox" name="eindruecke" value="Süß"> Süß</label>
+                    <label><input type="checkbox" name="eindruecke" value="Schokoladig / nussig"> Schokoladig / nussig</label>
+                    <label><input type="checkbox" name="eindruecke" value="Trocken / adstringierend"> Trocken / adstringierend</label>
+                </div>
+            </fieldset>
+
+            <div class="formular-aktionen">
+                <button id="rezept-speichern" type="submit">Speichern</button>
+                <button id="rezept-abbrechen" type="button" hidden>Abbrechen</button>
+            </div>
+        </form>
+    </section>
+
+    <h2>Meine Rezepte</h2>
+    <label class="filter">Bohne
+        <select id="filter"></select>
+    </label>
+    <label class="filter">Art des Kaffees
+        <select id="art-filter">
+            <option value="alle">Alle Arten</option>
+            <option value="kaffee">Kaffee</option>
+            <option value="espresso">Espresso</option>
+        </select>
+    </label>
+    <div id="rezept-liste"></div>
+
+    <button id="plus" type="button" aria-label="Neues Rezept hinzufügen">+</button>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

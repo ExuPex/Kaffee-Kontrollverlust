@@ -1,0 +1,166 @@
+:root {
+  --bg: #F1F2EC;
+  --ink: #191A18;
+  --card: #FCFCF7;
+  --signal: #F04B38;
+  --acid: #D5FF35;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(25, 26, 24, 0.08) 0.7px, transparent 0.8px);
+  background-size: 7px 7px;
+  color: var(--ink);
+  font-family: "Barlow Condensed", sans-serif;
+}
+
+h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: 0; margin: 0 0 16px; color: var(--ink); text-transform: uppercase; }
+
+form {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+label { display: grid; gap: 6px; font-weight: 700; }
+
+input[type=number], select {
+  font: 500 1rem "IBM Plex Mono", monospace;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+}
+
+fieldset {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+legend { padding: 0 6px; font-weight: 700; }
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+/* Bewertung */
+.rating { display: flex; gap: 4px; }
+.rating label { position: relative; display: block; cursor: pointer; }
+.rating input { position: absolute; opacity: 0; }
+.rating svg { color: #D6D7CF; transition: color 0.15s; }
+.rating label:has(input:checked) svg,
+.rating label:has(~ label input:checked) svg {
+  color: var(--signal);
+}
+.eindruck-auswahl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.eindruck-auswahl label { min-width: 0; }
+.eindruck-auswahl input { flex: 0 0 auto; }
+
+button {
+  font: inherit;
+  font-weight: 800;
+  padding: 14px;
+  background: var(--acid);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+}
+button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.formular-aktionen,
+.karte-aktionen { display: flex; gap: 10px; }
+.formular-aktionen button { flex: 1; }
+.karte-aktionen { margin-top: 12px; }
+.karte-aktionen button {
+  flex: 1;
+  padding: 9px 10px;
+  border-width: 2px;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.karte-aktionen .karte-loeschen { background: var(--signal); }
+
+h2 { color: var(--ink); margin: 28px 0 12px; text-transform: uppercase; }
+
+.karte {
+  margin-bottom: 14px;
+  padding: 16px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.karte p { margin: 6px 0; font: 400 0.88rem "IBM Plex Mono", monospace; }
+.karte-bewertung { color: var(--signal); display: flex; gap: 2px; }
+.karte-eindruecke { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.karte-eindruecke span {
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--acid);
+  font-size: 0.9rem;
+}
+
+[hidden] { display: none !important; }
+
+body { padding-bottom: 110px; }
+
+details {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.backup-bereich,
+#bohnen-bereich { margin-bottom: 14px; }
+.backup-hinweis { margin: 10px 0; font-size: 0.95rem; }
+.backup-aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.backup-aktionen button { min-width: 0; padding: 10px 8px; font-size: 0.95rem; }
+#backup-status { min-height: 1.25em; margin: 10px 0 0; font-size: 0.9rem; }
+summary { font-weight: 800; cursor: pointer; }
+details form {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.filter { margin-bottom: 14px; color: var(--ink); }
+
+#plus {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--acid);
+  transition: transform 0.2s;
+}
+#plus.offen { transform: rotate(45deg); }
