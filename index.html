@@ -30,6 +30,11 @@
 
     <h1>Dial-In</h1>
 
+    <aside id="daten-fehler" role="alert" hidden>
+        <p id="daten-fehler-text"></p>
+        <button id="fehler-backup-einspielen" type="button">Backup wiederherstellen</button>
+    </aside>
+
     <details class="backup-bereich">
         <summary>Backup &amp; Daten</summary>
         <p class="backup-hinweis">Bohnen und Rezepte werden in diesem Browser gespeichert. Lege die Backup-Datei separat ab, um Daten zu sichern oder auf ein anderes Gerät zu übertragen.</p>
@@ -79,10 +84,10 @@
                 </select>
             </label>
 
-            <label>Kaffee (g) <input type="number" name="kaffee" step="0.1" required></label>
-            <label>Wasser (g) <input type="number" name="wassermenge" required></label>
-            <label>Mahlgrad (Klicks) <input type="number" name="mahlgrad" required></label>
-            <label>Brühzeit (Sekunden) <input type="number" name="zeit"></label>
+            <label>Kaffee (g) <input type="number" name="kaffee" min="0.1" step="0.1" required></label>
+            <label>Wasser (g) <input type="number" name="wassermenge" min="1" required></label>
+            <label>Mahlgrad (Klicks) <input type="number" name="mahlgrad" min="0" required></label>
+            <label>Brühzeit (Sekunden) <input type="number" name="zeit" min="1"></label>
 
             <fieldset>
                 <legend>Wassertemperatur</legend>

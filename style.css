@@ -151,6 +151,14 @@ details {
 .backup-aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .backup-aktionen button { min-width: 0; padding: 10px 8px; font-size: 0.95rem; }
 #backup-status { min-height: 1.25em; margin: 10px 0 0; font-size: 0.9rem; }
+#daten-fehler {
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--card);
+  border: 3px solid var(--signal);
+  border-radius: 4px;
+}
+#daten-fehler p { margin: 0 0 12px; }
 summary { font-weight: 800; cursor: pointer; }
 details form {
   margin-top: 12px;

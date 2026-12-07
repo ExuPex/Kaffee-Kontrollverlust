@@ -1,10 +1,28 @@
 // --- Daten laden und speichern ---
+let fehlerhafteDaten = [];
+
 function laden(schluessel) {
+  let daten;
   try {
-    return JSON.parse(localStorage.getItem(schluessel)) || [];
+    const gespeicherterWert = localStorage.getItem(schluessel);
+    if (gespeicherterWert === null) return [];
+    daten = JSON.parse(gespeicherterWert);
   } catch (fehler) {
+    fehlerhafteDaten.push(schluessel);
     return [];
   }
+
+  const gueltig = Array.isArray(daten) && daten.every((eintrag) => {
+    if (!eintrag || typeof eintrag !== "object") return false;
+    return schluessel === "bohnen"
+      ? typeof eintrag.id === "number" && typeof eintrag.name === "string"
+      : typeof eintrag.id === "number" && typeof eintrag.bohnenId === "number";
+  });
+  if (!gueltig) {
+    fehlerhafteDaten.push(schluessel);
+    return [];
+  }
+  return daten;
 }
 
 function speichern(schluessel, daten) {
@@ -35,6 +53,32 @@ const backupErstellen = document.querySelector("#backup-erstellen");
 const backupEinspielen = document.querySelector("#backup-einspielen");
 const backupDatei = document.querySelector("#backup-datei");
 const backupStatus = document.querySelector("#backup-status");
+const datenFehlerBereich = document.querySelector("#daten-fehler");
+const datenFehlerText = document.querySelector("#daten-fehler-text");
+const fehlerBackupEinspielen = document.querySelector("#fehler-backup-einspielen");
+
+function aktualisiereDatenSchutz() {
+  const fehlerVorhanden = fehlerhafteDaten.length > 0;
+  datenFehlerBereich.hidden = !fehlerVorhanden;
+
+  if (fehlerVorhanden) {
+    const betroffeneDaten = fehlerhafteDaten.map((schluessel) =>
+      schluessel === "bohnen" ? "Bohnen" : "Rezepte",
+    );
+    datenFehlerText.textContent =
+      `Gespeicherte ${betroffeneDaten.join(" und ")} konnten nicht gelesen werden. ` +
+      "Sie wurden nicht überschrieben. Stelle ein Backup wieder her, um weiterzubearbeiten.";
+  }
+
+  const schreibbareElemente = document.querySelectorAll(
+    "#bohnen-form input, #bohnen-form button, #rezept-form input, #rezept-form select, " +
+    "#rezept-form button, #plus, #backup-erstellen, #bohnen-liste button, #rezept-liste button",
+  );
+  for (const element of schreibbareElemente) {
+    element.disabled = fehlerVorhanden;
+  }
+  if (!fehlerVorhanden) aktualisiereWassertemperatur();
+}
 
 // --- Plus-Button: Formular ein- und ausklappen ---
 plus.addEventListener("click", () => {
@@ -45,6 +89,7 @@ plus.addEventListener("click", () => {
 rezeptAbbrechen.addEventListener("click", schliesseRezeptFormular);
 bohneAbbrechen.addEventListener("click", schliesseBohnenFormular);
 wassertemperaturUnbekannt.addEventListener("change", aktualisiereWassertemperatur);
+fehlerBackupEinspielen.addEventListener("click", () => backupDatei.click());
 
 // --- Backup ---
 backupErstellen.addEventListener("click", async () => {
@@ -97,8 +142,10 @@ backupDatei.addEventListener("change", async () => {
     speichern("rezepte", backup.rezepte);
     bohnen = backup.bohnen;
     rezepte = backup.rezepte;
+    fehlerhafteDaten = [];
     schliesseRezeptFormular();
     zeigeBohnen();
+    aktualisiereDatenSchutz();
     backupStatus.textContent = `Backup wiederhergestellt: ${bohnen.length} Bohnen und ${rezepte.length} Rezepte.`;
   } catch (fehler) {
     backupStatus.textContent = fehler instanceof SyntaxError
@@ -196,7 +243,7 @@ rezeptForm.addEventListener("submit", (event) => {
       ? null
       : Number(daten.get("wassertemperatur")),
     mahlgrad: Number(daten.get("mahlgrad")),
-    zeit: Number(daten.get("zeit")),
+    zeit: daten.get("zeit") === "" ? null : Number(daten.get("zeit")),
     wasserart: daten.get("wasserart"),
     bewertung: Number(daten.get("bewertung")),
     eindruecke: daten.getAll("eindruecke"),
@@ -237,13 +284,26 @@ function oeffneRezeptFormular(rezept = null) {
   bearbeitetesRezeptId = rezept ? rezept.id : null;
 
   if (rezept) {
-    rezeptForm.elements.namedItem("bohne").value = String(rezept.bohnenId);
+    const bohne = bohnen.find((eintrag) => eintrag.id === rezept.bohnenId);
+    const aktuellsteBohne = bohne && ermittleAktuellsteBohnen()
+      .find((eintrag) => schluesselFuerBohne(eintrag) === schluesselFuerBohne(bohne));
+    if (aktuellsteBohne) {
+      bohnenAuswahl.value = String(aktuellsteBohne.id);
+    } else {
+      const option = new Option(
+        bohne ? bohne.name : "Unbekannte Bohne",
+        String(rezept.bohnenId),
+      );
+      bohnenAuswahl.append(option);
+      bohnenAuswahl.value = option.value;
+    }
     rezeptForm.elements.namedItem("art").value = rezept.art || "kaffee";
     rezeptForm.elements.namedItem("zubereitung").value = rezept.zubereitung;
     rezeptForm.elements.namedItem("kaffee").value = rezept.kaffee ?? "";
     rezeptForm.elements.namedItem("wassermenge").value = rezept.wasser ?? "";
     rezeptForm.elements.namedItem("mahlgrad").value = rezept.mahlgrad ?? "";
-    rezeptForm.elements.namedItem("zeit").value = rezept.zeit ?? "";
+    rezeptForm.elements.namedItem("zeit").value =
+      Number.isFinite(rezept.zeit) && rezept.zeit > 0 ? rezept.zeit : "";
     if (Number.isFinite(rezept.wassertemperatur)) {
       wassertemperaturUnbekannt.checked = false;
       wassertemperaturEingabe.value = rezept.wassertemperatur;
@@ -281,9 +341,31 @@ function schliesseRezeptFormular() {
   plus.classList.remove("offen");
 }
 
+function schluesselFuerBohne(bohne) {
+  return bohne.name.trim().toLocaleLowerCase("de-DE");
+}
+
+function ermittleAktuellsteBohnen() {
+  const aktuellsteBohnen = new Map();
+  for (const bohne of bohnen) {
+    const schluessel = schluesselFuerBohne(bohne);
+    const bisherigeBohne = aktuellsteBohnen.get(schluessel);
+    const roestdatum = bohne.roestdatum || "";
+    const bisherigesRoestdatum = bisherigeBohne ? bisherigeBohne.roestdatum || "" : "";
+
+    if (!bisherigeBohne ||
+      roestdatum > bisherigesRoestdatum ||
+      (roestdatum === bisherigesRoestdatum && Number(bohne.id) > Number(bisherigeBohne.id))) {
+      aktuellsteBohnen.set(schluessel, bohne);
+    }
+  }
+  return [...aktuellsteBohnen.values()];
+}
+
 // --- Anzeige ---
 function zeigeBohnen() {
   const gewaehlt = filter.value || "alle";
+  const aktuellsteBohnen = ermittleAktuellsteBohnen();
 
   bohnenListe.replaceChildren();
   bohnenAuswahl.replaceChildren();
@@ -297,10 +379,12 @@ function zeigeBohnen() {
     bohnenAuswahl.append(new Option("Erst eine Bohne anlegen", ""));
   }
 
-  for (const bohne of bohnen) {
+  for (const bohne of aktuellsteBohnen) {
     bohnenAuswahl.append(new Option(bohne.name, bohne.id));
-    filter.append(new Option(bohne.name, bohne.id));
+    filter.append(new Option(bohne.name, schluesselFuerBohne(bohne)));
+  }
 
+  for (const bohne of bohnen) {
     const karte = document.createElement("div");
     karte.className = "karte bohnen-karte";
 
@@ -332,7 +416,9 @@ function zeigeBohnen() {
     bohnenListe.append(karte);
   }
 
-  filter.value = gewaehlt;
+  filter.value = aktuellsteBohnen.some((bohne) => schluesselFuerBohne(bohne) === gewaehlt)
+    ? gewaehlt
+    : "alle";
   zeigeRezepte();
 }
 
@@ -341,7 +427,10 @@ function zeigeRezepte() {
 
   let sichtbar = rezepte;
   if (filter.value && filter.value !== "alle") {
-    sichtbar = rezepte.filter((r) => r.bohnenId === Number(filter.value));
+    sichtbar = rezepte.filter((rezept) => {
+      const bohne = bohnen.find((eintrag) => eintrag.id === rezept.bohnenId);
+      return bohne && schluesselFuerBohne(bohne) === filter.value;
+    });
   }
   if (artFilter.value !== "alle") {
     sichtbar = sichtbar.filter((r) => (r.art || "kaffee") === artFilter.value);
@@ -379,9 +468,12 @@ function zeigeRezepte() {
     verlauf.textContent = `Versuch · ${formatiereDatum(zeitpunkt)}`;
 
     const details = document.createElement("p");
+    const bruehzeit = Number.isFinite(rezept.zeit) && rezept.zeit > 0
+      ? `${rezept.zeit} s`
+      : "Brühzeit unbekannt";
     details.textContent =
       `${rezept.kaffee} g Kaffee, ${rezept.wasser} g Wasser, ` +
-      `${rezept.mahlgrad} Klicks, ${rezept.zeit} s, ${rezept.wasserart}`;
+      `${rezept.mahlgrad} Klicks, ${bruehzeit}, ${rezept.wasserart}`;
 
     const wassertemperatur = document.createElement("p");
     wassertemperatur.textContent = `Wassertemperatur · ${
@@ -447,6 +539,7 @@ function formatiereDatum(datum, nurDatum = false) {
 
 // --- Beim Start ---
 zeigeBohnen();
+aktualisiereDatenSchutz();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("./sw.js").catch((fehler) => {
