@@ -16,6 +16,7 @@ let rezepte = laden("rezepte");
 
 // --- Elemente der Seite holen ---
 const bohnenForm = document.querySelector("#bohnen-form");
+const bohnenListe = document.querySelector("#bohnen-liste");
 const rezeptForm = document.querySelector("#rezept-form");
 const bohnenAuswahl = document.querySelector("#bohnen-auswahl");
 const liste = document.querySelector("#rezept-liste");
@@ -24,8 +25,12 @@ const artFilter = document.querySelector("#art-filter");
 const plus = document.querySelector("#plus");
 const bereich = document.querySelector("#rezept-bereich");
 const bohnenBereich = document.querySelector("#bohnen-bereich");
+const bohneSpeichern = document.querySelector("#bohne-speichern");
+const bohneAbbrechen = document.querySelector("#bohne-abbrechen");
 const rezeptSpeichern = document.querySelector("#rezept-speichern");
 const rezeptAbbrechen = document.querySelector("#rezept-abbrechen");
+const wassertemperaturEingabe = rezeptForm.elements.namedItem("wassertemperatur");
+const wassertemperaturUnbekannt = rezeptForm.elements.namedItem("wassertemperaturUnbekannt");
 const backupErstellen = document.querySelector("#backup-erstellen");
 const backupEinspielen = document.querySelector("#backup-einspielen");
 const backupDatei = document.querySelector("#backup-datei");
@@ -38,6 +43,8 @@ plus.addEventListener("click", () => {
 });
 
 rezeptAbbrechen.addEventListener("click", schliesseRezeptFormular);
+bohneAbbrechen.addEventListener("click", schliesseBohnenFormular);
+wassertemperaturUnbekannt.addEventListener("change", aktualisiereWassertemperatur);
 
 // --- Backup ---
 backupErstellen.addEventListener("click", async () => {
@@ -133,19 +140,46 @@ artFilter.addEventListener("change", zeigeRezepte);
 bohnenForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const daten = new FormData(bohnenForm);
-
-  bohnen.push({
-    id: Date.now(),
+  const bohnenDaten = {
     name: daten.get("name"),
     roester: daten.get("roester"),
     roestdatum: daten.get("roestdatum"),
-  });
+  };
+
+  if (bearbeiteteBohneId === null) {
+    bohnen.push({ id: Date.now(), ...bohnenDaten });
+  } else {
+    const index = bohnen.findIndex((bohne) => bohne.id === bearbeiteteBohneId);
+    if (index !== -1) bohnen[index] = { ...bohnen[index], ...bohnenDaten };
+  }
 
   speichern("bohnen", bohnen);
-  bohnenForm.reset();
-  bohnenForm.closest("details").open = false;
+  schliesseBohnenFormular();
   zeigeBohnen();
 });
+
+let bearbeiteteBohneId = null;
+
+function oeffneBohnenFormular(bohne) {
+  bearbeiteteBohneId = bohne.id;
+  bohnenForm.elements.namedItem("name").value = bohne.name;
+  bohnenForm.elements.namedItem("roester").value = bohne.roester || "";
+  bohnenForm.elements.namedItem("roestdatum").value = bohne.roestdatum || "";
+  bohneSpeichern.textContent = "Änderungen speichern";
+  bohneAbbrechen.hidden = false;
+  bohnenBereich.querySelector("summary").textContent = "Bohne bearbeiten";
+  bohnenBereich.open = true;
+  bohnenBereich.scrollIntoView({ behavior: "smooth" });
+}
+
+function schliesseBohnenFormular() {
+  bohnenForm.reset();
+  bearbeiteteBohneId = null;
+  bohneSpeichern.textContent = "Bohne hinzufügen";
+  bohneAbbrechen.hidden = true;
+  bohnenBereich.querySelector("summary").textContent = "Neue Bohne anlegen";
+  bohnenBereich.open = false;
+}
 
 // --- Rezept speichern ---
 rezeptForm.addEventListener("submit", (event) => {
@@ -158,6 +192,9 @@ rezeptForm.addEventListener("submit", (event) => {
     zubereitung: daten.get("zubereitung"),
     kaffee: Number(daten.get("kaffee")),
     wasser: Number(daten.get("wassermenge")),
+    wassertemperatur: daten.has("wassertemperaturUnbekannt")
+      ? null
+      : Number(daten.get("wassertemperatur")),
     mahlgrad: Number(daten.get("mahlgrad")),
     zeit: Number(daten.get("zeit")),
     wasserart: daten.get("wasserart"),
@@ -188,7 +225,14 @@ rezeptForm.addEventListener("submit", (event) => {
 
 let bearbeitetesRezeptId = null;
 
+function aktualisiereWassertemperatur() {
+  wassertemperaturEingabe.disabled = wassertemperaturUnbekannt.checked;
+  wassertemperaturEingabe.required = !wassertemperaturUnbekannt.checked;
+  if (wassertemperaturUnbekannt.checked) wassertemperaturEingabe.value = "";
+}
+
 function oeffneRezeptFormular(rezept = null) {
+  schliesseBohnenFormular();
   rezeptForm.reset();
   bearbeitetesRezeptId = rezept ? rezept.id : null;
 
@@ -200,6 +244,10 @@ function oeffneRezeptFormular(rezept = null) {
     rezeptForm.elements.namedItem("wassermenge").value = rezept.wasser ?? "";
     rezeptForm.elements.namedItem("mahlgrad").value = rezept.mahlgrad ?? "";
     rezeptForm.elements.namedItem("zeit").value = rezept.zeit ?? "";
+    if (Number.isFinite(rezept.wassertemperatur)) {
+      wassertemperaturUnbekannt.checked = false;
+      wassertemperaturEingabe.value = rezept.wassertemperatur;
+    }
 
     for (const radio of rezeptForm.querySelectorAll('input[name="wasserart"], input[name="bewertung"]')) {
       radio.checked = radio.value === String(rezept[radio.name]);
@@ -212,6 +260,7 @@ function oeffneRezeptFormular(rezept = null) {
     }
   }
 
+  aktualisiereWassertemperatur();
   rezeptSpeichern.textContent = rezept ? "Änderungen speichern" : "Speichern";
   rezeptAbbrechen.hidden = !rezept;
   bereich.hidden = false;
@@ -223,6 +272,7 @@ function oeffneRezeptFormular(rezept = null) {
 
 function schliesseRezeptFormular() {
   rezeptForm.reset();
+  aktualisiereWassertemperatur();
   bearbeitetesRezeptId = null;
   rezeptSpeichern.textContent = "Speichern";
   rezeptAbbrechen.hidden = true;
@@ -235,8 +285,13 @@ function schliesseRezeptFormular() {
 function zeigeBohnen() {
   const gewaehlt = filter.value || "alle";
 
+  bohnenListe.replaceChildren();
   bohnenAuswahl.replaceChildren();
   filter.replaceChildren(new Option("Alle Bohnen", "alle"));
+
+  if (bohnen.length === 0) {
+    bohnenListe.textContent = "Noch keine Bohnen hinterlegt.";
+  }
 
   if (bohnen.length === 0) {
     bohnenAuswahl.append(new Option("Erst eine Bohne anlegen", ""));
@@ -245,6 +300,36 @@ function zeigeBohnen() {
   for (const bohne of bohnen) {
     bohnenAuswahl.append(new Option(bohne.name, bohne.id));
     filter.append(new Option(bohne.name, bohne.id));
+
+    const karte = document.createElement("div");
+    karte.className = "karte bohnen-karte";
+
+    const titel = document.createElement("strong");
+    titel.textContent = bohne.name;
+    karte.append(titel);
+
+    if (bohne.roester) {
+      const roester = document.createElement("p");
+      roester.textContent = `Röster · ${bohne.roester}`;
+      karte.append(roester);
+    }
+
+    if (bohne.roestdatum) {
+      const roestdatum = document.createElement("p");
+      roestdatum.className = "karte-roestdatum";
+      roestdatum.textContent = `Röstdatum · ${formatiereDatum(new Date(`${bohne.roestdatum}T12:00:00`), true)}`;
+      karte.append(roestdatum);
+    }
+
+    const aktionen = document.createElement("div");
+    aktionen.className = "karte-aktionen";
+    const bearbeiten = document.createElement("button");
+    bearbeiten.type = "button";
+    bearbeiten.textContent = "Bearbeiten";
+    bearbeiten.addEventListener("click", () => oeffneBohnenFormular(bohne));
+    aktionen.append(bearbeiten);
+    karte.append(aktionen);
+    bohnenListe.append(karte);
   }
 
   filter.value = gewaehlt;
@@ -298,11 +383,16 @@ function zeigeRezepte() {
       `${rezept.kaffee} g Kaffee, ${rezept.wasser} g Wasser, ` +
       `${rezept.mahlgrad} Klicks, ${rezept.zeit} s, ${rezept.wasserart}`;
 
+    const wassertemperatur = document.createElement("p");
+    wassertemperatur.textContent = `Wassertemperatur · ${
+      Number.isFinite(rezept.wassertemperatur) ? `${rezept.wassertemperatur} °C` : "Unbekannt"
+    }`;
+
     const sterne = document.createElement("div");
     sterne.className = "karte-bewertung";
     sterne.innerHTML = '<svg width="22" height="22" fill="currentColor"><use href="#aeropress"/></svg>'.repeat(rezept.bewertung);
 
-    karte.append(verlauf, details, sterne);
+    karte.append(verlauf, details, wassertemperatur, sterne);
     if (bohne && bohne.roestdatum) {
       const roestdatum = document.createElement("p");
       roestdatum.className = "karte-roestdatum";

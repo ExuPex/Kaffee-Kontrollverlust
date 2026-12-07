@@ -146,6 +146,7 @@ details {
 }
 .backup-bereich,
 #bohnen-bereich { margin-bottom: 14px; }
+.bohnen-karte { margin-bottom: 10px; }
 .backup-hinweis { margin: 10px 0; font-size: 0.95rem; }
 .backup-aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .backup-aktionen button { min-width: 0; padding: 10px 8px; font-size: 0.95rem; }

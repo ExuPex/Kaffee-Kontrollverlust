@@ -47,9 +47,17 @@
             <label>Name <input type="text" name="name" required></label>
             <label>Röster <input type="text" name="roester"></label>
             <label>Röstdatum <input type="date" name="roestdatum"></label>
-            <button type="submit">Bohne hinzufügen</button>
+            <div class="formular-aktionen">
+                <button id="bohne-speichern" type="submit">Bohne hinzufügen</button>
+                <button id="bohne-abbrechen" type="button" hidden>Abbrechen</button>
+            </div>
         </form>
     </details>
+
+    <section id="bohnen-uebersicht">
+        <h2>Hinterlegte Bohnen</h2>
+        <div id="bohnen-liste"></div>
+    </section>
 
     <section id="rezept-bereich" hidden>
         <h2>Neues Rezept</h2>
@@ -75,6 +83,12 @@
             <label>Wasser (g) <input type="number" name="wassermenge" required></label>
             <label>Mahlgrad (Klicks) <input type="number" name="mahlgrad" required></label>
             <label>Brühzeit (Sekunden) <input type="number" name="zeit"></label>
+
+            <fieldset>
+                <legend>Wassertemperatur</legend>
+                <label><input type="number" name="wassertemperatur" min="0" max="100" step="1" disabled required> °C</label>
+                <label><input type="checkbox" name="wassertemperaturUnbekannt" checked> Unbekannt</label>
+            </fieldset>
 
             <fieldset>
                 <legend>Wasserart</legend>
